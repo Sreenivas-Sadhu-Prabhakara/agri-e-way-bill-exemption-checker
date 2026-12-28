@@ -1,0 +1,19 @@
+# the built binary
+/agri-e-way-bill-exemption-checker
+/agri-e-way-bill-exemption-checker.exe
+
+# the data file: GSTINs, addresses, trade values; never commit it
+*-data.json
+*-data.json.tmp-*
+ewb-request-check-*.json
+
+# local scratch
+.tmp/
+node_modules/
+
+# editor and OS litter
+.DS_Store
+*.swp
+*~
+.idea/
+.vscode/

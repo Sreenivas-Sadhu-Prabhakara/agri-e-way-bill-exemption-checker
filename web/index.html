@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; img-src 'self' data:; style-src 'self'; script-src 'self'; font-src 'self'; form-action 'self'; connect-src 'self'">
+<meta name="robots" content="noindex, nofollow">
+<title>Agri E-Way Bill Exemption Checker · Open MSME</title>
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<script src="assets/theme-init.js"></script>
+<link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="assets/accent.css">
+<link rel="stylesheet" href="assets/app.css">
+</head>
+<body>
+
+<header class="topbar">
+  <div class="wrap">
+    <span class="brand"><span class="dot"></span> Agri E-Way Bill Check <span class="tag">Open MSME</span></span>
+    <span class="sp"></span>
+    <a class="home" href="https://sreenivas-sadhu-prabhakara.github.io/openmsme/">All tools</a>
+    <button class="themer" type="button" data-themer>Theme</button>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <section class="hero">
+    <p class="eyebrow">Agriculture · India · GST</p>
+    <h1>Does this load of farm goods need an e-way bill?</h1>
+    <p class="lede">Answer a few questions about the goods and the trip. The answer names the clause of Rule 138 and the serial number of Notification 10/2025 it rests on, says what it could not check, and, when a bill is needed, prepares the e-way bill request for you to submit.</p>
+    <div class="who">
+      <span class="pill">FPOs and agri traders</span>
+      <span class="pill reg">CGST Rule 138 · Notification 10/2025-CT(Rate)</span>
+      <span class="pill">Runs on your machine</span>
+    </div>
+  </section>
+
+  <nav class="tabs seg" aria-label="Sections">
+    <button type="button" data-tab="check" aria-pressed="true">Check a movement</button>
+    <button type="button" data-tab="saved" aria-pressed="false">Saved checks</button>
+    <button type="button" data-tab="list" aria-pressed="false">Exemption list</button>
+    <button type="button" data-tab="settings" aria-pressed="false">Settings &amp; rules</button>
+  </nav>
+
+  <p class="flash" id="flash" role="status" aria-live="polite" hidden></p>
+
+  <!-- ───────── check ───────── -->
+  <div class="panel" id="panel-check">
+    <section class="card">
+      <h2>1. The movement</h2>
+      <div class="row2">
+        <div class="field">
+          <label for="m-date">Date the goods move <span class="hint">the exemption list in force on this day is used</span></label>
+          <input type="date" id="m-date">
+        </div>
+        <div class="field">
+          <label for="m-ref">Your reference <span class="hint">optional: lot, trip or invoice number</span></label>
+          <input type="text" id="m-ref" maxlength="60" placeholder="e.g. Trip 14 / Lot B">
+        </div>
+      </div>
+      <div class="row2">
+        <div class="field">
+          <label for="m-from">Goods leave from (State)</label>
+          <select id="m-from"></select>
+        </div>
+        <div class="field">
+          <label for="m-to">Goods go to (State)</label>
+          <select id="m-to"></select>
+        </div>
+      </div>
+      <div class="row2">
+        <div class="field">
+          <label for="m-mode">How they move</label>
+          <select id="m-mode">
+            <option value="road">Road, motor vehicle</option>
+            <option value="rail">Rail</option>
+            <option value="air">Air</option>
+            <option value="ship">Ship</option>
+            <option value="nonmotor">Non-motorised (bullock cart, head-load, cycle)</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="m-purpose">Why they move</label>
+          <select id="m-purpose">
+            <option value="supply">Sale or other supply</option>
+            <option value="jobwork">Sent by the owner to a job worker (e.g. for milling)</option>
+            <option value="other">Other reason (own use, stock transfer, return)</option>
+          </select>
+        </div>
+      </div>
+      <div class="row2">
+        <div class="field">
+          <label class="check"><input type="checkbox" id="m-weigh"> Only to a weighbridge and back</label>
+          <div id="m-weigh-km-wrap" hidden>
+            <label for="m-weigh-km" class="small">Distance to the weighbridge, km</label>
+            <input type="number" id="m-weigh-km" min="1" step="1" inputmode="numeric" placeholder="e.g. 12">
+          </div>
+        </div>
+        <div class="field">
+          <label for="m-area">Has your State notified this area as needing no e-way bill? <span class="hint">State Rule 138(14)(d)</span></label>
+          <select id="m-area">
+            <option value="">Not answered (treated as no)</option>
+            <option value="no">No</option>
+            <option value="yes">Yes, I have the State notification</option>
+            <option value="unsure">Not sure</option>
+          </select>
+        </div>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>2. The goods, line by line as on the invoice, bill of supply or challan</h2>
+      <p class="hint">Pick each line's entry from the exemption list, then answer the questions under it. Answers you leave blank or mark "not sure" are counted as taxable, never as exempt.</p>
+      <div id="lines"></div>
+      <div class="btnrow">
+        <button type="button" class="btn ghost" id="add-line">Add a line</button>
+      </div>
+    </section>
+
+    <div class="btnrow">
+      <button type="button" class="btn primary" id="do-check">Check</button>
+      <button type="button" class="btn ghost" id="do-save" disabled>Save this check</button>
+      <button type="button" class="btn ghost" id="do-new">Start a new check</button>
+    </div>
+
+    <section class="card verdict-card" id="verdict" hidden></section>
+  </div>
+
+  <!-- ───────── saved ───────── -->
+  <div class="panel" id="panel-saved" hidden>
+    <section class="card">
+      <h2>Saved checks, newest first</h2>
+      <p class="hint">A saved check cannot be edited or deleted. It keeps the exemption entries and figures it was decided on, so correcting the list later does not change an old answer.</p>
+      <div id="saved-list"></div>
+    </section>
+    <section class="card" id="saved-detail" hidden></section>
+  </div>
+
+  <!-- ───────── list ───────── -->
+  <div class="panel" id="panel-list" hidden>
+    <section class="card">
+      <h2>The exemption list this tool reads</h2>
+      <p class="hint" id="list-summary"></p>
+      <div class="note">The starting list was copied from a published reproduction of Notification 10/2025-Central Tax (Rate), plus S.No. 87A (isabgol) from a summary of the amending notification. It has not been compared with the Gazette copy, and later amendments other than 87A were not checked. Each entry stays <strong>unconfirmed</strong> until you compare it with the notification and confirm it; an unconfirmed entry never clears a movement on its own.</div>
+      <div class="field">
+        <label for="list-q">Search the list <span class="hint">words or HSN; spaces and punctuation ignored</span></label>
+        <input type="text" id="list-q" placeholder="e.g. rice, 0713, jaggery">
+      </div>
+      <div id="entries"></div>
+    </section>
+    <section class="card" id="entry-form-card">
+      <h2 id="entry-form-title">Add an entry from the notification</h2>
+      <p class="hint">Copy the serial number, heading and description of goods from the notification itself. A correction to an existing entry gets a new version and must be confirmed again.</p>
+      <form id="entry-form" novalidate>
+        <div class="row2">
+          <div class="field"><label for="e-notification">Notification</label><input type="text" id="e-notification" placeholder="10/2025-Central Tax (Rate)"></div>
+          <div class="field"><label for="e-serial">S.No.</label><input type="text" id="e-serial" placeholder="e.g. 62"></div>
+        </div>
+        <div class="row2">
+          <div class="field"><label for="e-hsn">Chapter, heading or tariff item</label><input type="text" id="e-hsn" placeholder="e.g. 1001"></div>
+          <div class="field"><label for="e-cake">De-oiled cake <span class="hint">Rule 138(14)(e) does not excuse it</span></label>
+            <select id="e-cake">
+              <option value="no">The entry is not de-oiled cake</option>
+              <option value="ask">The entry includes de-oiled cake among other goods: ask per line</option>
+              <option value="unclear">Not settled whether it counts as de-oiled cake</option>
+            </select></div>
+        </div>
+        <div class="field"><label for="e-text">Description of goods, word for word</label><textarea id="e-text" rows="3"></textarea></div>
+        <div class="field"><label class="check"><input type="checkbox" id="e-prepack"> The entry says "other than pre-packaged and labelled"</label></div>
+        <div class="row2">
+          <div class="field"><label for="e-from">In force from</label><input type="date" id="e-from"></div>
+          <div class="field"><label for="e-to">In force to <span class="hint">leave empty if still in force</span></label><input type="date" id="e-to"></div>
+        </div>
+        <div class="field"><label for="e-source">Source <span class="hint">where you copied it from, with the date</span></label><input type="text" id="e-source"></div>
+        <input type="hidden" id="e-key">
+        <p class="flash" id="entry-msg" role="status" aria-live="polite" hidden></p>
+        <div class="btnrow">
+          <button type="submit" class="btn primary" id="e-save">Save entry</button>
+          <button type="button" class="btn ghost" id="e-cancel">Clear the form</button>
+        </div>
+      </form>
+    </section>
+  </div>
+
+  <!-- ───────── settings ───────── -->
+  <div class="panel" id="panel-settings" hidden>
+    <section class="card">
+      <h2>Figures the answer depends on</h2>
+      <p class="hint">Each comes from the text of a rule. Change one only if the notified figure has changed. Saved checks keep the figures they were decided on.</p>
+      <form id="params-form" novalidate>
+        <div class="row2">
+          <div class="field"><label for="p-threshold">Value limit, ₹ <span class="hint">Rule 138(1): "exceeding fifty thousand rupees"</span></label><input type="text" id="p-threshold" inputmode="decimal"></div>
+          <div class="field"><label for="p-weigh">Weighbridge trip limit, km <span class="hint">Rule 138(14)(n)</span></label><input type="number" id="p-weigh" min="0" step="1"></div>
+        </div>
+        <div class="row2">
+          <div class="field"><label for="p-pack">Pack-size limit, kg or litres <span class="hint">Notification 10/2025, Explanation (ii)</span></label><input type="text" id="p-pack" inputmode="decimal"></div>
+          <div class="field"><label for="p-age">Oldest document the portal accepts, days <span class="hint">portal limit, check current rules</span></label><input type="number" id="p-age" min="0" step="1"></div>
+        </div>
+        <div class="field"><label for="p-from">First day of Notification 10/2025 <span class="hint">before it the list was 2/2017, which this tool does not hold</span></label><input type="date" id="p-from"></div>
+        <div class="btnrow"><button type="submit" class="btn primary">Save figures</button><button type="button" class="btn ghost" id="p-reset">Put back the defaults</button></div>
+      </form>
+    </section>
+    <section class="card">
+      <h2>State limits for movement inside a State</h2>
+      <p class="hint">States may set their own value limit for movement that stays inside the State. This tool ships none: they were not collected. Until you set your State's, a check inside it uses the Rule 138(1) figure and says so.</p>
+      <form id="limit-form" novalidate>
+        <div class="row2">
+          <div class="field"><label for="l-state">State</label><select id="l-state"></select></div>
+          <div class="field"><label for="l-limit">Limit, ₹</label><input type="text" id="l-limit" inputmode="decimal" placeholder="e.g. 100000"></div>
+        </div>
+        <div class="field"><label for="l-source">Source <span class="hint">the State notification or circular, with its date</span></label><input type="text" id="l-source"></div>
+        <div class="btnrow"><button type="submit" class="btn primary">Set limit</button><button type="button" class="btn ghost" id="l-clear">Remove this State's limit</button></div>
+      </form>
+      <div id="limits"></div>
+    </section>
+    <section class="card">
+      <h2>Your data</h2>
+      <p>Everything is in one file on this machine, readable only by your user account: <code id="data-file"></code>. Nothing is sent anywhere. Back the file up with your other business records.</p>
+      <p>Related Open MSME tools: the <a href="https://sreenivas-sadhu-prabhakara.github.io/e-way-bill-bulk-generator-expiry/">E-Way Bill Bulk Generator &amp; Expiry Guard</a> for validity, Part B updates and extensions, and the <a href="https://sreenivas-sadhu-prabhakara.github.io/offline-hsn-sac-gst-rate-finder/">HSN/SAC GST rate finder</a> for rates.</p>
+    </section>
+  </div>
+
+</main>
+
+<footer class="foot">
+  <div class="wrap">
+    <span>Part of <a href="https://sreenivas-sadhu-prabhakara.github.io/openmsme/">Open MSME</a>. MIT licence. Not legal advice: the notified rule wins over anything here.</span>
+  </div>
+</footer>
+
+<script src="assets/ui.js"></script>
+<script src="assets/app.js"></script>
+</body>
+</html>

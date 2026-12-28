@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; img-src 'self' data:; style-src 'self'; script-src 'self'; font-src 'self'; form-action 'self'">
+<title>Agri E-Way Bill Exemption Checker · Open MSME</title>
+<meta name="description" content="A free, offline tool for FPOs and agri traders in India: answer a few questions about a load of farm goods and get an e-way bill verdict citing CGST Rule 138 and the Notification 10/2025 serial number, with the e-way bill request prepared when one is needed.">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<script src="assets/theme-init.js"></script>
+<link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="assets/accent.css">
+</head>
+<body>
+
+<header class="topbar">
+  <div class="wrap">
+    <span class="brand"><span class="dot"></span> Agri E-Way Bill Check <span class="tag">Open MSME</span></span>
+    <span class="sp"></span>
+    <a class="home" href="https://sreenivas-sadhu-prabhakara.github.io/openmsme/">All tools</a>
+    <button class="themer" type="button" data-themer>Theme</button>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <section class="hero">
+    <p class="eyebrow">Agriculture · India · GST</p>
+    <h1>Does this load of farm goods need an e-way bill?</h1>
+    <p class="lede">Loose grain is usually exempt; the same grain in 10 kg retail packs is not. Cattle feed is exempt from GST, but de-oiled cake still needs an e-way bill. FPOs and traders guess, and a wrong guess means either detention at a check post or needless paperwork. This tool asks the questions the rules turn on and gives an answer that names the rule it came from.</p>
+    <div class="who">
+      <span class="pill">FPOs, co-operatives and agri traders</span>
+      <span class="pill reg">CGST Rule 138 · Notification 10/2025-CT(Rate)</span>
+      <span class="pill">One binary, runs on your own machine</span>
+    </div>
+  </section>
+
+  <div class="prose">
+
+    <h2>What it does</h2>
+    <p>You describe one consignment: the date it moves, the States it leaves from and goes to, how it moves and why, and each line of goods as it appears on the invoice, bill of supply or challan. For each line you pick the entry of the GST exemption list it falls under, and the tool shows you that entry's own words and asks only the questions those words raise: do the goods fit them as they are now, are they pre-packed for retail sale and in what pack size, are they de-oiled cake.</p>
+    <p>The answer is one of three:</p>
+    <ul>
+      <li><strong>No e-way bill needed</strong>, with the clause of Rule 138(14) or the value test it rests on, and what to carry instead;</li>
+      <li><strong>E-way bill needed</strong>, with the value it tested and the limit;</li>
+      <li><strong>Treat as needed</strong>, when part of the answer is not settled (an unanswered question, goods not in the list, an entry you have not yet confirmed) and settling it one way would need a bill. The open points are listed.</li>
+    </ul>
+    <p>When a bill is needed, the tool prepares the request body of an e-way bill API "generate" call from the checked lines and the party, document and transport details you add. <strong>It never sends anything.</strong> You submit the request through your GSP or API client, or type the same details into the portal, and can then record the number you got.</p>
+
+    <h2>A worked example (made up)</h2>
+    <p>An FPO in Karnataka sends one truck to a buyer in Tamil Nadu. The invoice has two lines:</p>
+    <ol>
+      <li>Ragi in 50 kg gunny sacks, not packed for retail: ₹1,20,000, no GST. Entry: S.No. 69, heading 1008, "Buckwheat, millet and canary seed; other cereals such as Jawar, Bajra, Ragi, other than pre-packaged and labelled". Exempt.</li>
+      <li>Ragi flour in 1 kg retail packs carrying Legal Metrology declarations: ₹46,000 plus 5% IGST. Entry: S.No. 71, heading 1102. A 1 kg retail pack is "pre-packaged and labelled", so the entry does not exempt it. Taxable.</li>
+    </ol>
+    <p>One invoice carries both exempt and taxable goods, so the exempt ₹1,20,000 is left out of the consignment value (Explanation 2 to Rule 138(1)). The value tested is ₹46,000 + ₹2,300 IGST = <strong>₹48,300</strong>, which does not exceed ₹50,000: <strong>no e-way bill needed</strong>.</p>
+    <p>If the flour line were ₹48,000 instead, the value would be ₹48,000 + ₹2,400 = ₹50,400, which exceeds ₹50,000: <strong>e-way bill needed</strong>. The prepared request then carries both lines, HSN 1008 and 1102, a total taxable value of ₹1,68,000, IGST ₹2,400 and an invoice value of ₹1,70,400.</p>
+    <p>Until the user has compared S.No. 69 and 71 with the notification and confirmed them, the same invoice reads "treat as needed", stamped DRAFT, because an unchecked exemption never clears a load.</p>
+
+    <h2>The rules it reads</h2>
+    <ul>
+      <li><strong>CGST Rule 138(1):</strong> a bill for a consignment value exceeding ₹50,000, value including GST and cess and excluding exempt supply on a mixed invoice; goods sent by a principal to a job worker in another State need one whatever the value.</li>
+      <li><strong>Rule 138(14):</strong> no bill for goods moved by a non-motorised conveyance (b), within areas a State has notified (d, on your answer only), for exempt goods other than de-oiled cake (e), or for a trip of up to 20 km to a weighbridge and back with a delivery challan (n).</li>
+      <li><strong>Notification 10/2025-Central Tax (Rate):</strong> the exemption list from 22 September 2025, which replaced Notification 2/2017. "Pre-packaged and labelled" means for retail sale, not more than 25 kg or 25 litre, pre-packed under the Legal Metrology Act. Isabgol (S.No. 87A) from 1 November 2026.</li>
+    </ul>
+    <p>Every figure (the ₹50,000 limit, 25 kg, 20 km, the 180-day document limit) is editable under Settings, and each saved check keeps the figures and list entries it was decided on. The full table, with sources and the dates they were read, is in the <a href="https://github.com/sreenivas-sadhu-prabhakara/agri-e-way-bill-exemption-checker#readme">README</a>.</p>
+
+    <h2>Install &amp; run</h2>
+    <p>Go 1.25 or later, nothing else.</p>
+<pre tabindex="0"><code>git clone https://github.com/sreenivas-sadhu-prabhakara/agri-e-way-bill-exemption-checker
+cd agri-e-way-bill-exemption-checker
+go build -o agri-e-way-bill-exemption-checker .
+./agri-e-way-bill-exemption-checker -data ~/ewb-checks.json
+# open http://127.0.0.1:8080/</code></pre>
+    <ol class="steps">
+      <li>Open <strong>Exemption list</strong>, find the entries for the goods you trade, compare each with the notification, and confirm it.</li>
+      <li>If you move goods inside one State, set that State's own value limit under <strong>Settings</strong>, with its source.</li>
+      <li>Check a movement, save it, and prepare the request when a bill is needed.</li>
+    </ol>
+
+    <h2>What it does not do</h2>
+    <div class="note">It does not generate e-way bills or contact the e-way bill system, and holds no credentials. The request layout is the tool's own reading of the NIC API fields and has not been checked against the current NIC schema. The starting exemption list is copied from a published reproduction, not the Gazette, and every entry starts unconfirmed. It does not classify goods or look up GST rates, does not know any State's intra-State limit or notified areas, and does not handle handicraft or unregistered movers, bill-to/ship-to, imports, exports or validity. It is not legal advice and does not make anyone compliant.</div>
+    <p>Related Open MSME tools: the <a href="https://sreenivas-sadhu-prabhakara.github.io/e-way-bill-bulk-generator-expiry/">E-Way Bill Bulk Generator &amp; Expiry Guard</a> for validity, Part B and extensions; the <a href="https://sreenivas-sadhu-prabhakara.github.io/offline-hsn-sac-gst-rate-finder/">HSN/SAC GST rate finder</a>; and the <a href="https://sreenivas-sadhu-prabhakara.github.io/weighbridge-slip-digitizer/">Weighbridge Slip Digitizer</a>.</p>
+  </div>
+</main>
+
+<footer class="foot">
+  <div class="wrap">
+    <span>Part of <a href="https://sreenivas-sadhu-prabhakara.github.io/openmsme/">Open MSME</a>. MIT licence.</span>
+    <a href="https://github.com/sreenivas-sadhu-prabhakara/agri-e-way-bill-exemption-checker">Source</a>
+  </div>
+</footer>
+<script src="assets/ui.js"></script>
+</body>
+</html>
