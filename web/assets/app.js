@@ -278,7 +278,8 @@
       mode: byId("m-mode").value,
       purpose: byId("m-purpose").value,
       weighbridge: byId("m-weigh").checked,
-      weighbridgeKm: byId("m-weigh").checked ? (parseInt(byId("m-weigh-km").value, 10) || 0) : 0,
+      // Whole km only: 20.5 km must not be cut to 20 and pass clause (n); anything else goes as 0 and is refused.
+      weighbridgeKm: byId("m-weigh").checked && /^\d+$/.test(byId("m-weigh-km").value.trim()) ? Number(byId("m-weigh-km").value) : 0,
       notifiedArea: byId("m-area").value,
       lines: Array.prototype.map.call(document.querySelectorAll("#lines fieldset.line"), function (fs) { return fs._read(); })
     };
@@ -647,8 +648,10 @@
   /* ---------- settings ---------- */
   function paiseToInput(p) { return (p / 100).toFixed(2).replace(/\.00$/, ""); }
   function parseRupeesToPaise(s) {
-    var t = String(s).replace(/[,₹\s]/g, "");
-    if (!/^\d+(\.\d{1,2})?$/.test(t)) return null;
+    // A comma only as a thousands separator (1,00,000 or 100,000), never a decimal comma.
+    var t = String(s).trim().replace(/^₹\s*/, "");
+    if (!/^(\d+|\d{1,3}(,\d{3})+|\d{1,2}(,\d{2})*,\d{3})(\.\d{1,2})?$/.test(t)) return null;
+    t = t.replace(/,/g, "");
     var parts = t.split("."), frac = ((parts[1] || "") + "00").slice(0, 2);
     return Number(parts[0]) * 100 + Number(frac);
   }

@@ -99,3 +99,5 @@ h3.sub { font-size: 1rem; margin: 22px 0 8px; }
   .panel[hidden] { display: none !important; }
   .verdict-card, #saved-detail { border: none; }
 }
+[hidden] { display: none !important; } /* .row2 sets display:grid, which beat the hidden attribute */
+.quote .chip { white-space: normal; } /* the long unconfirmed chip pushed a 390px page to 494px */

@@ -167,6 +167,45 @@ func TestFailedWriteKeepsState(t *testing.T) {
 	})
 }
 
+// Reviewer: an entry in the data file that the engine cannot read safely is
+// refused at start-up. "Unclear" (capital U) for de-oiled rice bran fell through
+// to "excused" and gave "no e-way bill needed" for a load of it.
+func TestDamagedEntryRefused(t *testing.T) {
+	d, err := agriewb.NewData()
+	if err != nil {
+		t.Fatal(err)
+	}
+	dir := t.TempDir()
+	for name, edit := range map[string]func(*agriewb.Data){
+		"bad-cake":  func(x *agriewb.Data) { x.Entries[len(x.Entries)-3].DeoiledCake = "Unclear" },
+		"no-from":   func(x *agriewb.Data) { x.Entries[0].From = "" },
+		"duplicate": func(x *agriewb.Data) { x.Entries = append(x.Entries, x.Entries[0]) },
+	} {
+		raw, _ := json.Marshal(d)
+		x := &agriewb.Data{}
+		_ = json.Unmarshal(raw, x)
+		edit(x)
+		raw, _ = json.Marshal(x)
+		p := filepath.Join(dir, name+".json")
+		_ = os.WriteFile(p, raw, 0o600)
+		if _, err := OpenStore(p); err == nil {
+			t.Errorf("%s: damaged entry opened", name)
+		}
+	}
+}
+
+// Reviewer: the weighbridge distance is read strictly; parseInt made 20.5 km
+// into 20 km and so into "no e-way bill needed" under clause (n).
+func TestUIReadsWeighbridgeKmStrictly(t *testing.T) {
+	raw, err := webFiles.ReadFile("web/assets/app.js")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if strings.Contains(string(raw), `parseInt(byId("m-weigh-km")`) {
+		t.Fatal("the weighbridge distance must not be truncated with parseInt")
+	}
+}
+
 func TestUIServed(t *testing.T) {
 	s, _ := testServer(t)
 	rec := httptest.NewRecorder()

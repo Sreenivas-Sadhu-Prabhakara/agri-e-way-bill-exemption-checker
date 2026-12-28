@@ -54,6 +54,18 @@ func OpenStore(path string) (*Store, error) {
 	if err := loaded.Params.Validate(); err != nil {
 		return nil, fmt.Errorf("the data file %s has unusable figures: %w", absolute, err)
 	}
+	// An entry the engine cannot read safely (a mistyped de-oiled cake setting, no start date) or a key held twice
+	// would silently change verdicts, so the file is refused rather than half-read.
+	seen := map[string]bool{}
+	for _, e := range loaded.Entries {
+		if err := e.Validate(); err != nil {
+			return nil, fmt.Errorf("the data file %s has a damaged exemption entry %q: %w; correct it or restore your backup", absolute, e.Key, err)
+		}
+		if seen[e.Key] {
+			return nil, fmt.Errorf("the data file %s holds exemption entry %q twice; restore your backup", absolute, e.Key)
+		}
+		seen[e.Key] = true
+	}
 	loaded.Normalise()
 	s.data = loaded
 	return s, nil

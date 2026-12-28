@@ -12,9 +12,25 @@ package agriewb
 import (
 	"encoding/json"
 	"fmt"
+	"regexp"
 	"strconv"
 	"strings"
 )
+
+// groupedRE is a whole number with well-formed thousands separators: Indian
+// (1,00,000) or international (100,000) grouping.
+var groupedRE = regexp.MustCompile(`^(\d{1,3}(,\d{3})+|\d{1,2}(,\d{2})*,\d{3})$`)
+
+// splitNumber cuts a number at its decimal point and takes the thousands
+// separators out of the whole part. A comma anywhere else is refused, so a
+// decimal comma ("24,5") is never read as 245.
+func splitNumber(raw, s string) (whole, frac string, hasDot bool, err error) {
+	whole, frac, hasDot = strings.Cut(s, ".")
+	if strings.Contains(frac, ",") || (strings.Contains(whole, ",") && !groupedRE.MatchString(whole)) {
+		return "", "", false, fmt.Errorf("%q: a comma can only separate thousands, as in 1,00,000 or 100,000; for a decimal, type a point, as in 24.5", raw)
+	}
+	return strings.ReplaceAll(whole, ",", ""), frac, hasDot, nil
+}
 
 // Paise is money in paise. Every amount is an integer count of paise so that
 // totals and tax never pick up binary floating-point error.
@@ -27,14 +43,17 @@ func ParsePaise(raw string) (Paise, error) {
 	s = strings.TrimPrefix(s, "₹")
 	s = strings.TrimPrefix(s, "Rs.")
 	s = strings.TrimPrefix(s, "Rs")
-	s = strings.ReplaceAll(strings.TrimSpace(s), ",", "")
+	s = strings.TrimSpace(s)
 	if s == "" {
 		return 0, nil
 	}
 	if strings.HasPrefix(s, "-") {
 		return 0, fmt.Errorf("%q is negative; an invoice value cannot be", raw)
 	}
-	whole, frac, hasDot := strings.Cut(s, ".")
+	whole, frac, hasDot, err := splitNumber(raw, s)
+	if err != nil {
+		return 0, err
+	}
 	if whole == "" {
 		whole = "0"
 	}
@@ -126,14 +145,17 @@ func TaxOn(base Paise, r Rate) Paise {
 // decimal places is refused rather than rounded, so a pack of 25.0004 kg is
 // never quietly read as 25 kg.
 func ParseMilli(raw string) (int64, error) {
-	s := strings.ReplaceAll(strings.TrimSpace(raw), ",", "")
+	s := strings.TrimSpace(raw)
 	if s == "" {
 		return 0, fmt.Errorf("no quantity given")
 	}
 	if strings.HasPrefix(s, "-") {
 		return 0, fmt.Errorf("%q is negative", raw)
 	}
-	whole, frac, hasDot := strings.Cut(s, ".")
+	whole, frac, hasDot, err := splitNumber(raw, s)
+	if err != nil {
+		return 0, err
+	}
 	if whole == "" {
 		whole = "0"
 	}

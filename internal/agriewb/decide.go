@@ -139,7 +139,7 @@ func Decide(m Movement, entries map[string]Entry, limits map[int]StateLimit, p P
 		return Verdict{}, fmt.Errorf("answer %q about a State-notified area is not yes, no or not sure", m.NotifiedArea)
 	}
 	if m.Weighbridge && (m.WeighbridgeKm < 1 || m.WeighbridgeKm > 10000) {
-		return Verdict{}, errors.New("give the distance to the weighbridge in whole kilometres")
+		return Verdict{}, errors.New("give the distance to the weighbridge in whole kilometres, rounded up: 20.5 km is 21")
 	}
 	if len(m.Lines) == 0 {
 		return Verdict{}, errors.New("add at least one line of goods")
@@ -433,7 +433,11 @@ func readLine(n int, l Line, m Movement, entries map[string]Entry, p Params) (Li
 			q, err := ParseMilli(l.PackQty)
 			if err != nil || q == 0 {
 				r.Status = "open"
-				r.Reasons = append(r.Reasons, "Not settled: give the net quantity of one pack, so the 25 kg / 25 litre test can be applied.")
+				why := ""
+				if err != nil && strings.TrimSpace(l.PackQty) != "" {
+					why = " (" + err.Error() + ")"
+				}
+				r.Reasons = append(r.Reasons, "Not settled: give the net quantity of one pack, so the 25 kg / 25 litre test can be applied"+why+".")
 				return r, nil
 			}
 			unit := map[string]string{"kg": "kg", "l": "litre"}[l.PackUnit]
